@@ -1,0 +1,22 @@
+{
+  "name": "Metwall AI Email Assistant",
+  "short_name": "Metwall AI",
+  "description": "AI-powered email assistant for Metwall",
+  "start_url": "/app/",
+  "display": "standalone",
+  "background_color": "#1e293b",
+  "theme_color": "#1a73e8",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='32' fill='%231a73e8'/><text x='96' y='128' font-size='120' font-weight='700' fill='white' text-anchor='middle' font-family='Arial'>M</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='80' fill='%231a73e8'/><text x='256' y='340' font-size='320' font-weight='700' fill='white' text-anchor='middle' font-family='Arial'>M</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}
