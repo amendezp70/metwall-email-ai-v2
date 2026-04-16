@@ -1716,8 +1716,8 @@ const approveDraft=async()=>{
                 <div style={{fontSize:11,opacity:.5}}>{fmtTime(sel.receivedTime)}</div>
               </div>
               <div style={{display:"flex",gap:4,padding:"6px 14px",borderBottom:"1px solid rgba(128,128,128,.1)",flexWrap:"wrap",flexShrink:0}}>
-                <button className="btn blue" style={{fontSize:10,borderRadius:5,padding:"3px 10px"}} onClick={()=>openCompose("reply")}>↩ Reply</button>
-                <button className="btn ghost" style={{fontSize:10,borderRadius:5,padding:"3px 10px"}} onClick={()=>openCompose("forward")}>↪ Fwd</button>
+                <button className="btn blue" style={{fontSize:10,borderRadius:5,padding:"3px 10px"}} onClick={()=>{openCompose("reply");setSel(null);setEmailBody(null);}}>↩ Reply</button>
+                <button className="btn ghost" style={{fontSize:10,borderRadius:5,padding:"3px 10px"}} onClick={()=>{openCompose("forward");setSel(null);setEmailBody(null);}}>↪ Fwd</button>
                 <button className="btn ghost" style={{fontSize:10,borderRadius:5,padding:"3px 10px"}} onClick={genDraft}>🤖 AI</button>
                 <button className="btn red" style={{fontSize:10,borderRadius:5,padding:"3px 10px"}} onClick={deleteEmail}>🗑</button>
                 <button className="btn ghost" style={{fontSize:10,borderRadius:5,padding:"3px 10px",color:"#e65100",borderColor:"#e65100"}} onClick={spamEmail}>🚫</button>
