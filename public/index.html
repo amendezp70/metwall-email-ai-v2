@@ -64,6 +64,10 @@ body.dark .ghost{border-color:#666!important;color:#ccc}
 body.dark .ghost:hover{background:#252525}
 body.dark .search-bar{background:#252525;border-color:transparent;color:#e8e3d9}
 body.dark .search-bar:focus{background:#2a2a2a;border-color:#1a73e8}
+body.dark .float-win{background:#1e1e1e!important;color:#e8e3d9;border-color:#333!important}
+body.dark .float-win .float-header{background:#111!important}
+body.dark .float-win .float-meta{border-color:#333!important}
+body.dark .float-win .float-actions{border-color:#333!important}
 body.dark .lane-body{border-color:#2a2a2a}
 
 .card{border-radius:8px;padding:10px 12px;margin-bottom:6px;cursor:pointer;border:1px solid #e8e8e8;transition:all .15s;position:relative;box-shadow:none}
@@ -159,10 +163,16 @@ const DEFAULT_LANES=[
   {id:"inbox",label:"Inbox",icon:"📥",color:"#5f6368",bg:"#f1f3f4",builtIn:true,folderId:"4862555000000008013"},
   {id:"Important & Customers",label:"Important & Customers",icon:"🤝",color:"#1a73e8",bg:"#e8f0fe",builtIn:true,folderId:"4862555000027765009",alsoFolderIds:["4862555000027765005"]},
   {id:"internal",label:"Internal Team",icon:"👥",color:"#0f9d58",bg:"#e6f4ea",builtIn:true,folderId:"4862555000027762007",alsoFolderIds:["4862555000027769001"]},
-  {id:"engineering",label:"WE Engineering",icon:"⚙️",color:"#5c35cc",bg:"#ede7f6",builtIn:false,teamInbox:"we-engineering@metwall.com",folderId:"4862555000027765011",alsoFolderIds:["4862555000027766006"]},
   {id:"cc",label:"CC'd to Me",icon:"📋",color:"#f4b400",bg:"#fef7e0",builtIn:true,folderId:"4862555000027764004",alsoFolderIds:["4862555000027766002"]},
-  {id:"newsletters",label:"Newsletters",icon:"📰",color:"#9c27b0",bg:"#f3e5f5",builtIn:true,folderId:"4862555000027766010",alsoFolderIds:["4862555000027764002"]},
+  {id:"quotes",label:"Quotes",icon:"💰",color:"#e65100",bg:"#fff3e0",builtIn:true},
   {id:"banks",label:"Banks & Expenses",icon:"🏦",color:"#0097a7",bg:"#e0f7fa",builtIn:true,folderId:"4862555000027764006",alsoFolderIds:["4862555000027762003"]},
+  {id:"home",label:"Home",icon:"🏠",color:"#795548",bg:"#efebe9",builtIn:true},
+  {id:"engineering",label:"WE",icon:"⚙️",color:"#5c35cc",bg:"#ede7f6",builtIn:true,teamInbox:"we-engineering@metwall.com",folderId:"4862555000027765011",alsoFolderIds:["4862555000027766006"]},
+  {id:"loans",label:"Loans",icon:"📄",color:"#00695c",bg:"#e0f2f1",builtIn:true},
+  {id:"informative",label:"Informative",icon:"ℹ️",color:"#1565c0",bg:"#e3f2fd",builtIn:true},
+  {id:"ai",label:"AI",icon:"🤖",color:"#6a1b9a",bg:"#f3e5f5",builtIn:true},
+  {id:"suppliers",label:"Suppliers",icon:"🏭",color:"#33691e",bg:"#f1f8e9",builtIn:true},
+  {id:"newsletters",label:"Newsletters",icon:"📰",color:"#9c27b0",bg:"#f3e5f5",builtIn:true,folderId:"4862555000027766010",alsoFolderIds:["4862555000027764002"]},
   {id:"spam",label:"Spam",icon:"🚫",color:"#d32f2f",bg:"#fce8e6",builtIn:true,folderId:"4862555000000008021"},
 ];
 
@@ -290,7 +300,75 @@ function AppMain({userName,userEmail}){
     return merged;
   });
   const [overrides,setOverrides]=React.useState(()=>_S.overrides||{});
-  const [rules,setRules]=React.useState(()=>_S.rules||[]);
+  const DEFAULT_RULES=[
+    // Domain rules (from screenshots)
+    {type:"domain",pattern:"platform.mail.getzep.com",lane:"newsletters"},
+    {type:"domain",pattern:"mx.aeromexico.com",lane:"newsletters"},
+    {type:"domain",pattern:"salista.ai",lane:"newsletters"},
+    {type:"domain",pattern:"fundwell.com",lane:"loans"},
+    {type:"domain",pattern:"bodor.com",lane:"suppliers"},
+    {type:"domain",pattern:"vip.126.com",lane:"spam"},
+    {type:"domain",pattern:"willowlifefinancial.com",lane:"loans"},
+    {type:"domain",pattern:"github.com",lane:"Important & Customers"},
+    {type:"domain",pattern:"mail.zoho.com",lane:"Important & Customers"},
+    {type:"domain",pattern:"oetee.com",lane:"newsletters"},
+    {type:"domain",pattern:"zohobooks.com",lane:"informative"},
+    {type:"domain",pattern:"partnersimmons.com",lane:"informative"},
+    {type:"domain",pattern:"safewebservices.com",lane:"home"},
+    {type:"domain",pattern:"innovations.samsungusa.com",lane:"newsletters"},
+    {type:"domain",pattern:"ercstandardclinic.help",lane:"spam"},
+    {type:"domain",pattern:"getwillowamerica24.com",lane:"loans"},
+    {type:"domain",pattern:"trustfipath.com",lane:"loans"},
+    {type:"domain",pattern:"lyftmail.com",lane:"banks"},
+    {type:"domain",pattern:"qustodio.com",lane:"informative"},
+    {type:"domain",pattern:"msg.bmwusafs.com",lane:"newsletters"},
+    {type:"domain",pattern:"orders.apple.com",lane:"Important & Customers"},
+    {type:"domain",pattern:"figusa.com",lane:"suppliers"},
+    {type:"domain",pattern:"sender.zohoexpense.com",lane:"internal"},
+    {type:"domain",pattern:"shreeengineeringservice.com",lane:"suppliers"},
+    {type:"domain",pattern:"accounts.google.com",lane:"informative"},
+    // Email rules (from screenshots)
+    {type:"email",pattern:"ltizar@slab.es",lane:"cc"},
+    {type:"email",pattern:"joshd@fallingstarcapital.com",lane:"loans"},
+    {type:"email",pattern:"notify@zohoworkdrive.com",lane:"informative"},
+    {type:"email",pattern:"donoreply@interactivebrokers.com",lane:"informative"},
+    {type:"email",pattern:"noresponse@email.interactivebrokers.com",lane:"informative"},
+    {type:"email",pattern:"leads@metwall.com",lane:"Important & Customers"},
+    {type:"email",pattern:"courier@vertex.fi",lane:"newsletters"},
+    {type:"email",pattern:"pdwyer@fomgroupusa.com",lane:"suppliers"},
+    {type:"email",pattern:"rc011@drcmachinery.com",lane:"suppliers"},
+    {type:"email",pattern:"marketing@hsbcad.com",lane:"newsletters"},
+    {type:"email",pattern:"noreply@concierge.greystar.com",lane:"home"},
+    {type:"email",pattern:"no-reply@revolut.com",lane:"banks"},
+    {type:"email",pattern:"info@samsungusa.com",lane:"newsletters"},
+    {type:"email",pattern:"mail@eg.expedia.com",lane:"newsletters"},
+    {type:"email",pattern:"quotes@metwall.com",lane:"quotes"},
+    {type:"email",pattern:"trip.com@newsletter.trip.com",lane:"newsletters"},
+    {type:"email",pattern:"yo@dev.to",lane:"Important & Customers"},
+    {type:"email",pattern:"jperez.fabricacion@slab.es",lane:"suppliers"},
+    {type:"email",pattern:"biese.america@mail.biesegroup.com",lane:"suppliers"},
+    {type:"email",pattern:"help@walmart.com",lane:"home"},
+    {type:"email",pattern:"welcome@openrouter.ai",lane:"informative"},
+    {type:"email",pattern:"ethan@joinautopilot.com",lane:"banks"},
+    {type:"email",pattern:"tenneyschool@myschoolapp.com",lane:"Important & Customers"},
+    {type:"email",pattern:"danryder@topcapcfinancial.com",lane:"loans"},
+    {type:"email",pattern:"messages@glass.org",lane:"newsletters"},
+    {type:"email",pattern:"neoconshows@themart.com",lane:"newsletters"},
+    {type:"email",pattern:"admin@theinnercircle.com",lane:"newsletters"},
+    {type:"email",pattern:"momentumbnw@media-am.com",lane:"informative"},
+    {type:"email",pattern:"andrew@deboostbold1.com",lane:"loans"},
+    {type:"email",pattern:"mike@bbfinancing-solutions.com",lane:"loans"},
+    {type:"email",pattern:"olivia.h@iconicinvestments.info",lane:"loans"},
+    {type:"email",pattern:"brad@nycapfund.com",lane:"loans"},
+    {type:"email",pattern:"jack.carter@loanveracapitalfusion.com",lane:"loans"},
+    {type:"email",pattern:"hmcnamara@oreillyoffice.com",lane:"cc"},
+    {type:"email",pattern:"liliana@plustifanfunds.com",lane:"loans"},
+  ];
+  const [rules,setRules]=React.useState(()=>{
+    const saved=_S.rules||[];
+    if(saved.length>0)return saved;
+    return DEFAULT_RULES;
+  });
   const DEFAULT_PREFS={nextAfterDelete:true,nextAfterSpam:false,nextAfterMove:false,learnByEmail:true,autoLearn:true,dateFormat:"smart",defaultDateFilter:"today",cardSizeDefault:"compact",confirmDelete:true,markReadOnOpen:true,autoSort:true,emailViewMode:"full"};
   const [floatPos,setFloatPos]=React.useState({x:120,y:80});
   const floatDrag=React.useRef(null);
@@ -306,6 +384,7 @@ function AppMain({userName,userEmail}){
   const [aiPersonality,setAiPersonality]=React.useState(localStorage.getItem("aiPersonality")||"You are Alfonso Mendez, President & CEO of Metwall, a glass wall systems company. Write concise, professional replies. Match the language of the sender (English or Spanish). Be direct and solution-focused.");
   const scrollSaveRef=React.useRef({sx:0,lanes:{}});
   const [emailBody,setEmailBody]=React.useState(null);
+  const [emailAttachments,setEmailAttachments]=React.useState([]);
   const [loadBody,setLoadBody]=React.useState(false);
   const [draft,setDraft]=React.useState("");
   const [view,setView]=React.useState("lanes");
@@ -723,7 +802,7 @@ const getLane=e=>{if(overrides[e.id])return overrides[e.id];const fl=lanes.find(
       const lane=getLane(sel);const le=(laneMap[lane]||[]).filter(e=>e.id!==emailId);
       const idx=(laneMap[lane]||[]).findIndex(e=>e.id===emailId);
       const next=le[Math.min(idx,le.length-1)];
-      if(next){openEmail(next);}else{setSel(null);setEmailBody(null);}
+      if(next){openEmail(next);}else{setSel(null);setEmailBody(null);setEmailAttachments([]);}
     }
   };
 
@@ -761,7 +840,7 @@ const getLane=e=>{if(overrides[e.id])return overrides[e.id];const fl=lanes.find(
   };
 
   const openEmail=async(email)=>{
-    setSel(email);setEmailBody(null);setShowDraft(false);setDraft("");setPriority(null);setCompose(null);
+    setSel(email);setEmailBody(null);setEmailAttachments([]);setShowDraft(false);setDraft("");setPriority(null);setCompose(null);
     if(prefs.markReadOnOpen){
       setReadIds(prev=>{const s=new Set(prev);s.add(email.id);return s;});
       if(email&&email.folderId)markReadInZoho(email,true);
@@ -772,12 +851,53 @@ const getLane=e=>{if(overrides[e.id])return overrides[e.id];const fl=lanes.find(
       if(r.ok){
         const d=await r.json();
         setEmailBody(d.html||d.text||strip(email.summary));
+        if(d.attachments&&d.attachments.length>0)setEmailAttachments(d.attachments);
       }else{
         console.error("Message fetch error:",r.status);
         setEmailBody(strip(email.summary));
       }
     }catch(e){console.error("Message fetch:",e);setEmailBody(strip(email.summary));}
     setLoadBody(false);
+  };
+
+  const fmtSize=(bytes)=>{
+    if(!bytes)return"";
+    if(bytes<1024)return bytes+" B";
+    if(bytes<1048576)return(bytes/1024).toFixed(1)+" KB";
+    return(bytes/1048576).toFixed(1)+" MB";
+  };
+  const attIcon=(mime)=>{
+    if(!mime)return"\u{1F4CE}";
+    if(mime.startsWith("image/"))return"\u{1F5BC}";
+    if(mime.includes("pdf"))return"\u{1F4C4}";
+    if(mime.includes("zip")||mime.includes("rar")||mime.includes("tar"))return"\u{1F4E6}";
+    if(mime.includes("spreadsheet")||mime.includes("excel")||mime.includes("csv"))return"\u{1F4CA}";
+    if(mime.includes("word")||mime.includes("document"))return"\u{1F4DD}";
+    if(mime.includes("presentation")||mime.includes("powerpoint"))return"\u{1F4CA}";
+    return"\u{1F4CE}";
+  };
+  const downloadAttachment=(att)=>{
+    if(!sel)return;
+    const url=BASE+"/attachment/"+sel.folderId+"/"+sel.id+"/"+att.attachmentId;
+    const a=document.createElement("a");
+    a.href=url;a.download=att.attachmentName||"attachment";a.target="_blank";
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+  };
+  const AttachmentBar=({attachments,compact})=>{
+    if(!attachments||attachments.length===0)return null;
+    return React.createElement("div",{style:{padding:compact?"6px 8px":"8px 14px",borderTop:"1px solid rgba(128,128,128,.15)",background:dark?"rgba(255,255,255,.03)":"rgba(0,0,0,.02)"}},
+      React.createElement("div",{style:{fontSize:11,fontWeight:600,marginBottom:4,opacity:.6}},"\u{1F4CE} "+attachments.length+" Attachment"+(attachments.length>1?"s":"")),
+      React.createElement("div",{style:{display:"flex",flexWrap:"wrap",gap:6}},
+        attachments.map((att,i)=>React.createElement("button",{key:i,onClick:()=>downloadAttachment(att),
+          style:{display:"flex",alignItems:"center",gap:4,padding:compact?"3px 8px":"5px 10px",borderRadius:6,
+            border:"1px solid rgba(128,128,128,.2)",background:dark?"rgba(255,255,255,.06)":"white",
+            cursor:"pointer",fontSize:compact?10:11,maxWidth:220,transition:"all .15s"}},
+          React.createElement("span",{style:{flexShrink:0}},attIcon(att.mimeType)),
+          React.createElement("span",{style:{overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontWeight:500}},att.attachmentName||"file"),
+          att.attachmentSize?React.createElement("span",{style:{opacity:.5,fontSize:compact?9:10,flexShrink:0}},"("+fmtSize(att.attachmentSize)+")"):null
+        ))
+      )
+    );
   };
 
   const toggleRead=(id,email)=>{
@@ -876,8 +996,8 @@ const getLane=e=>{if(overrides[e.id])return overrides[e.id];const fl=lanes.find(
         const idx=(laneMap[lane]||[]).findIndex(e=>e.id===sel.id);
         const next=le[Math.min(idx,le.length-1)];
         setDeleted(new Set([...deleted,sel.id]));
-        if(next){openEmail(next);}else{setSel(null);setEmailBody(null);}
-      }else{setDeleted(new Set([...deleted,sel.id]));setSel(null);setEmailBody(null);}
+        if(next){openEmail(next);}else{setSel(null);setEmailBody(null);setEmailAttachments([]);}
+      }else{setDeleted(new Set([...deleted,sel.id]));setSel(null);setEmailBody(null);setEmailAttachments([]);}
       toast_("🗑 Deleted");
     }catch{toast_("Failed to delete","error");}
   };
@@ -914,8 +1034,8 @@ const getLane=e=>{if(overrides[e.id])return overrides[e.id];const fl=lanes.find(
           const lane=getLane(sel);const le=(laneMap[lane]||[]).filter(e=>e.id!==sel.id);
           const idx=(laneMap[lane]||[]).findIndex(e=>e.id===sel.id);
           const next=le[Math.min(idx,le.length-1)];
-          if(next){openEmail(next);}else{setSel(null);setEmailBody(null);}
-        }else{setSel(null);setEmailBody(null);}
+          if(next){openEmail(next);}else{setSel(null);setEmailBody(null);setEmailAttachments([]);}
+        }else{setSel(null);setEmailBody(null);setEmailAttachments([]);}
         toast_("🚫 Moved to Spam");
       }catch{toast_("Failed to mark as spam","error");}
     }});
@@ -1145,6 +1265,7 @@ const approveDraft=async()=>{
                     sandbox="allow-same-origin allow-scripts" title="Email"/>
                 :<div style={{fontSize:12,lineHeight:1.6,whiteSpace:"pre-wrap",padding:8,maxHeight:400,overflowY:"auto",background:"white",borderRadius:6}}>{emailBody}</div>)
               :<div style={{fontSize:11,opacity:.5,padding:8}}>No content</div>}
+            {React.createElement(AttachmentBar,{attachments:emailAttachments,compact:true})}
           </div>
         )}
       </div>
@@ -1436,8 +1557,8 @@ const approveDraft=async()=>{
               <button key={val} onClick={()=>setUnreadFilter(val)}
                 style={{fontSize:11,fontWeight:600,padding:"5px 12px",borderRadius:6,border:"1.5px solid",cursor:"pointer",
                   background:unreadFilter===val?"#286efa":"transparent",
-                  color:unreadFilter===val?"white":"inherit",
-                  borderColor:unreadFilter===val?"#286efa":"rgba(180,180,180,.5)",
+                  color:unreadFilter===val?"white":dark?"#ccc":"#555",
+                  borderColor:unreadFilter===val?"#286efa":dark?"#555":"rgba(180,180,180,.5)",
                   opacity:1,transition:"all .15s"}}>
                 {label}
               </button>
@@ -1449,8 +1570,8 @@ const approveDraft=async()=>{
               <button key={val} onClick={()=>setDateFilter(val)}
                 style={{fontSize:11,fontWeight:600,padding:"5px 12px",borderRadius:6,border:"1.5px solid",cursor:"pointer",
                   background:dateFilter===val?"#1a73e8":"transparent",
-                  color:dateFilter===val?"white":undefined,
-                  borderColor:dateFilter===val?"#286efa":"rgba(180,180,180,.5)",
+                  color:dateFilter===val?"white":dark?"#ccc":"#555",
+                  borderColor:dateFilter===val?"#286efa":dark?"#555":"rgba(180,180,180,.5)",
                   opacity:dateFilter===val?1:1,transition:"all .15s"}}>
                 {label}
               </button>
@@ -1460,7 +1581,7 @@ const approveDraft=async()=>{
             {search&&<span style={{fontSize:11,opacity:.5}}>{filteredEmails.length} results</span>}
             {sel&&<button className="btn ghost" style={{fontSize:11,borderRadius:6}} onClick={()=>{setSel(null);setShowDraft(false);setCompose(null);}}>← Lanes</button>}
             <button className="btn ghost" style={{fontSize:11,borderRadius:6,padding:"4px 10px"}} onClick={()=>setCardExpanded(p=>!p)} title="Toggle card size">{cardExpanded?"⊟ Compact":"⊞ Expand"}</button>
-            <select value={prefs.emailViewMode} onChange={e=>updPref("emailViewMode",e.target.value)} style={{fontSize:11,padding:"4px 8px",borderRadius:6,border:"1.5px solid rgba(180,180,180,.5)",background:"transparent",cursor:"pointer"}} title="Email view mode">
+            <select value={prefs.emailViewMode} onChange={e=>updPref("emailViewMode",e.target.value)} style={{fontSize:11,padding:"4px 8px",borderRadius:6,border:dark?"1.5px solid #555":"1.5px solid rgba(180,180,180,.5)",background:dark?"#252525":"transparent",color:dark?"#ccc":"inherit",cursor:"pointer"}} title="Email view mode">
               <option value="full">⬜ Full</option>
               <option value="bottom">⬓ Bottom</option>
               <option value="side">⬒ Side</option>
@@ -1640,6 +1761,7 @@ const approveDraft=async()=>{
                               title="Email"/>
                           :<div style={{fontSize:13,lineHeight:1.8,whiteSpace:"pre-wrap",padding:20}}>{emailBody}</div>)
                         :<div style={{padding:20,opacity:.5,fontSize:13}}>No content available</div>}
+                  {React.createElement(AttachmentBar,{attachments:emailAttachments,compact:false})}
                   </div>
 
                   <div className="section-card" style={{borderRadius:10,padding:14}}>
@@ -1702,22 +1824,22 @@ const approveDraft=async()=>{
 
           {/* Floating email detail */}
           {view==="lanes"&&sel&&prefs.emailViewMode==="float"&&(
-            <div style={{position:"fixed",left:floatPos.x,top:floatPos.y,width:520,maxHeight:"70vh",display:"flex",flexDirection:"column",background:"white",borderRadius:12,boxShadow:"0 12px 48px rgba(0,0,0,.25)",border:"1px solid rgba(128,128,128,.2)",zIndex:9999,overflow:"hidden",resize:"both"}}
+            <div className="float-win" style={{position:"fixed",left:floatPos.x,top:floatPos.y,width:520,maxHeight:"70vh",display:"flex",flexDirection:"column",background:dark?"#1e1e1e":"white",color:dark?"#e8e3d9":"inherit",borderRadius:12,boxShadow:dark?"0 12px 48px rgba(0,0,0,.5)":"0 12px 48px rgba(0,0,0,.25)",border:dark?"1px solid #333":"1px solid rgba(128,128,128,.2)",zIndex:9999,overflow:"hidden",resize:"both"}}
               >
-              <div style={{padding:"8px 14px",background:"#404040",borderRadius:"12px 12px 0 0",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"grab",userSelect:"none",flexShrink:0}}
+              <div className="float-header" style={{padding:"8px 14px",background:dark?"#111":"#404040",borderRadius:"12px 12px 0 0",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"grab",userSelect:"none",flexShrink:0}}
                 onMouseDown={e=>{floatDrag.current={startX:e.clientX-floatPos.x,startY:e.clientY-floatPos.y};const onMove=ev=>setFloatPos({x:ev.clientX-floatDrag.current.startX,y:ev.clientY-floatDrag.current.startY});const onUp=()=>{document.removeEventListener("mousemove",onMove);document.removeEventListener("mouseup",onUp);};document.addEventListener("mousemove",onMove);document.addEventListener("mouseup",onUp);}}>
                 <span style={{color:"white",fontSize:12,fontWeight:600,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",flex:1,marginRight:8}}>{sel.subject}</span>
                 <div style={{display:"flex",gap:4,flexShrink:0}}>
                   <button onClick={()=>{setSel(null);setShowDraft(false);setCompose(null);}} style={{background:"none",border:"none",color:"#ccc",cursor:"pointer",fontSize:16,padding:"0 4px"}}>×</button>
                 </div>
               </div>
-              <div style={{padding:"8px 14px",borderBottom:"1px solid rgba(128,128,128,.15)",flexShrink:0}}>
+              <div className="float-meta" style={{padding:"8px 14px",borderBottom:dark?"1px solid #333":"1px solid rgba(128,128,128,.15)",flexShrink:0}}>
                 <div style={{fontSize:12,fontWeight:600}}>{sel.sender||sel.from}</div>
                 <div style={{fontSize:11,opacity:.5}}>{fmtTime(sel.receivedTime)}</div>
               </div>
-              <div style={{display:"flex",gap:4,padding:"6px 14px",borderBottom:"1px solid rgba(128,128,128,.1)",flexWrap:"wrap",flexShrink:0}}>
-                <button className="btn blue" style={{fontSize:10,borderRadius:5,padding:"3px 10px"}} onClick={()=>{openCompose("reply");setSel(null);setEmailBody(null);}}>↩ Reply</button>
-                <button className="btn ghost" style={{fontSize:10,borderRadius:5,padding:"3px 10px"}} onClick={()=>{openCompose("forward");setSel(null);setEmailBody(null);}}>↪ Fwd</button>
+              <div className="float-actions" style={{display:"flex",gap:4,padding:"6px 14px",borderBottom:dark?"1px solid #333":"1px solid rgba(128,128,128,.1)",flexWrap:"wrap",flexShrink:0}}>
+                <button className="btn blue" style={{fontSize:10,borderRadius:5,padding:"3px 10px"}} onClick={()=>{openCompose("reply");setSel(null);setEmailBody(null);setEmailAttachments([]);}}>↩ Reply</button>
+                <button className="btn ghost" style={{fontSize:10,borderRadius:5,padding:"3px 10px"}} onClick={()=>{openCompose("forward");setSel(null);setEmailBody(null);setEmailAttachments([]);}}>↪ Fwd</button>
                 <button className="btn ghost" style={{fontSize:10,borderRadius:5,padding:"3px 10px"}} onClick={genDraft}>🤖 AI</button>
                 <button className="btn red" style={{fontSize:10,borderRadius:5,padding:"3px 10px"}} onClick={deleteEmail}>🗑</button>
                 <button className="btn ghost" style={{fontSize:10,borderRadius:5,padding:"3px 10px",color:"#e65100",borderColor:"#e65100"}} onClick={spamEmail}>🚫</button>
@@ -1735,6 +1857,7 @@ const approveDraft=async()=>{
                         sandbox="allow-same-origin allow-scripts" title="Email"/>
                     :<div style={{fontSize:13,lineHeight:1.7,whiteSpace:"pre-wrap",padding:16}}>{emailBody}</div>)
                   :<div style={{padding:20,opacity:.5,fontSize:12}}>No content</div>}
+                {React.createElement(AttachmentBar,{attachments:emailAttachments,compact:false})}
               </div>
             </div>
           )}

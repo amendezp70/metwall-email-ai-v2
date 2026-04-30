@@ -64,6 +64,10 @@ body.dark .ghost{border-color:#666!important;color:#ccc}
 body.dark .ghost:hover{background:#252525}
 body.dark .search-bar{background:#252525;border-color:transparent;color:#e8e3d9}
 body.dark .search-bar:focus{background:#2a2a2a;border-color:#1a73e8}
+body.dark .float-win{background:#1e1e1e!important;color:#e8e3d9;border-color:#333!important}
+body.dark .float-win .float-header{background:#111!important}
+body.dark .float-win .float-meta{border-color:#333!important}
+body.dark .float-win .float-actions{border-color:#333!important}
 body.dark .lane-body{border-color:#2a2a2a}
 
 .card{border-radius:8px;padding:10px 12px;margin-bottom:6px;cursor:pointer;border:1px solid #e8e8e8;transition:all .15s;position:relative;box-shadow:none}
@@ -159,10 +163,16 @@ const DEFAULT_LANES=[
   {id:"inbox",label:"Inbox",icon:"📥",color:"#5f6368",bg:"#f1f3f4",builtIn:true,folderId:"4862555000000008013"},
   {id:"Important & Customers",label:"Important & Customers",icon:"🤝",color:"#1a73e8",bg:"#e8f0fe",builtIn:true,folderId:"4862555000027765009",alsoFolderIds:["4862555000027765005"]},
   {id:"internal",label:"Internal Team",icon:"👥",color:"#0f9d58",bg:"#e6f4ea",builtIn:true,folderId:"4862555000027762007",alsoFolderIds:["4862555000027769001"]},
-  {id:"engineering",label:"WE Engineering",icon:"⚙️",color:"#5c35cc",bg:"#ede7f6",builtIn:false,teamInbox:"we-engineering@metwall.com",folderId:"4862555000027765011",alsoFolderIds:["4862555000027766006"]},
   {id:"cc",label:"CC'd to Me",icon:"📋",color:"#f4b400",bg:"#fef7e0",builtIn:true,folderId:"4862555000027764004",alsoFolderIds:["4862555000027766002"]},
-  {id:"newsletters",label:"Newsletters",icon:"📰",color:"#9c27b0",bg:"#f3e5f5",builtIn:true,folderId:"4862555000027766010",alsoFolderIds:["4862555000027764002"]},
+  {id:"quotes",label:"Quotes",icon:"💰",color:"#e65100",bg:"#fff3e0",builtIn:true},
   {id:"banks",label:"Banks & Expenses",icon:"🏦",color:"#0097a7",bg:"#e0f7fa",builtIn:true,folderId:"4862555000027764006",alsoFolderIds:["4862555000027762003"]},
+  {id:"home",label:"Home",icon:"🏠",color:"#795548",bg:"#efebe9",builtIn:true},
+  {id:"engineering",label:"WE",icon:"⚙️",color:"#5c35cc",bg:"#ede7f6",builtIn:true,teamInbox:"we-engineering@metwall.com",folderId:"4862555000027765011",alsoFolderIds:["4862555000027766006"]},
+  {id:"loans",label:"Loans",icon:"📄",color:"#00695c",bg:"#e0f2f1",builtIn:true},
+  {id:"informative",label:"Informative",icon:"ℹ️",color:"#1565c0",bg:"#e3f2fd",builtIn:true},
+  {id:"ai",label:"AI",icon:"🤖",color:"#6a1b9a",bg:"#f3e5f5",builtIn:true},
+  {id:"suppliers",label:"Suppliers",icon:"🏭",color:"#33691e",bg:"#f1f8e9",builtIn:true},
+  {id:"newsletters",label:"Newsletters",icon:"📰",color:"#9c27b0",bg:"#f3e5f5",builtIn:true,folderId:"4862555000027766010",alsoFolderIds:["4862555000027764002"]},
   {id:"spam",label:"Spam",icon:"🚫",color:"#d32f2f",bg:"#fce8e6",builtIn:true,folderId:"4862555000000008021"},
 ];
 
@@ -290,7 +300,75 @@ function AppMain({userName,userEmail}){
     return merged;
   });
   const [overrides,setOverrides]=React.useState(()=>_S.overrides||{});
-  const [rules,setRules]=React.useState(()=>_S.rules||[]);
+  const DEFAULT_RULES=[
+    // Domain rules (from screenshots)
+    {type:"domain",pattern:"platform.mail.getzep.com",lane:"newsletters"},
+    {type:"domain",pattern:"mx.aeromexico.com",lane:"newsletters"},
+    {type:"domain",pattern:"salista.ai",lane:"newsletters"},
+    {type:"domain",pattern:"fundwell.com",lane:"loans"},
+    {type:"domain",pattern:"bodor.com",lane:"suppliers"},
+    {type:"domain",pattern:"vip.126.com",lane:"spam"},
+    {type:"domain",pattern:"willowlifefinancial.com",lane:"loans"},
+    {type:"domain",pattern:"github.com",lane:"Important & Customers"},
+    {type:"domain",pattern:"mail.zoho.com",lane:"Important & Customers"},
+    {type:"domain",pattern:"oetee.com",lane:"newsletters"},
+    {type:"domain",pattern:"zohobooks.com",lane:"informative"},
+    {type:"domain",pattern:"partnersimmons.com",lane:"informative"},
+    {type:"domain",pattern:"safewebservices.com",lane:"home"},
+    {type:"domain",pattern:"innovations.samsungusa.com",lane:"newsletters"},
+    {type:"domain",pattern:"ercstandardclinic.help",lane:"spam"},
+    {type:"domain",pattern:"getwillowamerica24.com",lane:"loans"},
+    {type:"domain",pattern:"trustfipath.com",lane:"loans"},
+    {type:"domain",pattern:"lyftmail.com",lane:"banks"},
+    {type:"domain",pattern:"qustodio.com",lane:"informative"},
+    {type:"domain",pattern:"msg.bmwusafs.com",lane:"newsletters"},
+    {type:"domain",pattern:"orders.apple.com",lane:"Important & Customers"},
+    {type:"domain",pattern:"figusa.com",lane:"suppliers"},
+    {type:"domain",pattern:"sender.zohoexpense.com",lane:"internal"},
+    {type:"domain",pattern:"shreeengineeringservice.com",lane:"suppliers"},
+    {type:"domain",pattern:"accounts.google.com",lane:"informative"},
+    // Email rules (from screenshots)
+    {type:"email",pattern:"ltizar@slab.es",lane:"cc"},
+    {type:"email",pattern:"joshd@fallingstarcapital.com",lane:"loans"},
+    {type:"email",pattern:"notify@zohoworkdrive.com",lane:"informative"},
+    {type:"email",pattern:"donoreply@interactivebrokers.com",lane:"informative"},
+    {type:"email",pattern:"noresponse@email.interactivebrokers.com",lane:"informative"},
+    {type:"email",pattern:"leads@metwall.com",lane:"Important & Customers"},
+    {type:"email",pattern:"courier@vertex.fi",lane:"newsletters"},
+    {type:"email",pattern:"pdwyer@fomgroupusa.com",lane:"suppliers"},
+    {type:"email",pattern:"rc011@drcmachinery.com",lane:"suppliers"},
+    {type:"email",pattern:"marketing@hsbcad.com",lane:"newsletters"},
+    {type:"email",pattern:"noreply@concierge.greystar.com",lane:"home"},
+    {type:"email",pattern:"no-reply@revolut.com",lane:"banks"},
+    {type:"email",pattern:"info@samsungusa.com",lane:"newsletters"},
+    {type:"email",pattern:"mail@eg.expedia.com",lane:"newsletters"},
+    {type:"email",pattern:"quotes@metwall.com",lane:"quotes"},
+    {type:"email",pattern:"trip.com@newsletter.trip.com",lane:"newsletters"},
+    {type:"email",pattern:"yo@dev.to",lane:"Important & Customers"},
+    {type:"email",pattern:"jperez.fabricacion@slab.es",lane:"suppliers"},
+    {type:"email",pattern:"biese.america@mail.biesegroup.com",lane:"suppliers"},
+    {type:"email",pattern:"help@walmart.com",lane:"home"},
+    {type:"email",pattern:"welcome@openrouter.ai",lane:"informative"},
+    {type:"email",pattern:"ethan@joinautopilot.com",lane:"banks"},
+    {type:"email",pattern:"tenneyschool@myschoolapp.com",lane:"Important & Customers"},
+    {type:"email",pattern:"danryder@topcapcfinancial.com",lane:"loans"},
+    {type:"email",pattern:"messages@glass.org",lane:"newsletters"},
+    {type:"email",pattern:"neoconshows@themart.com",lane:"newsletters"},
+    {type:"email",pattern:"admin@theinnercircle.com",lane:"newsletters"},
+    {type:"email",pattern:"momentumbnw@media-am.com",lane:"informative"},
+    {type:"email",pattern:"andrew@deboostbold1.com",lane:"loans"},
+    {type:"email",pattern:"mike@bbfinancing-solutions.com",lane:"loans"},
+    {type:"email",pattern:"olivia.h@iconicinvestments.info",lane:"loans"},
+    {type:"email",pattern:"brad@nycapfund.com",lane:"loans"},
+    {type:"email",pattern:"jack.carter@loanveracapitalfusion.com",lane:"loans"},
+    {type:"email",pattern:"hmcnamara@oreillyoffice.com",lane:"cc"},
+    {type:"email",pattern:"liliana@plustifanfunds.com",lane:"loans"},
+  ];
+  const [rules,setRules]=React.useState(()=>{
+    const saved=_S.rules||[];
+    if(saved.length>0)return saved;
+    return DEFAULT_RULES;
+  });
   const DEFAULT_PREFS={nextAfterDelete:true,nextAfterSpam:false,nextAfterMove:false,learnByEmail:true,autoLearn:true,dateFormat:"smart",defaultDateFilter:"today",cardSizeDefault:"compact",confirmDelete:true,markReadOnOpen:true,autoSort:true,emailViewMode:"full"};
   const [floatPos,setFloatPos]=React.useState({x:120,y:80});
   const floatDrag=React.useRef(null);
@@ -306,6 +384,8 @@ function AppMain({userName,userEmail}){
   const [aiPersonality,setAiPersonality]=React.useState(localStorage.getItem("aiPersonality")||"You are Alfonso Mendez, President & CEO of Metwall, a glass wall systems company. Write concise, professional replies. Match the language of the sender (English or Spanish). Be direct and solution-focused.");
   const scrollSaveRef=React.useRef({sx:0,lanes:{}});
   const [emailBody,setEmailBody]=React.useState(null);
+  const [emailAttachments,setEmailAttachments]=React.useState([]);
+  const [previewAtt,setPreviewAtt]=React.useState(null);
   const [loadBody,setLoadBody]=React.useState(false);
   const [draft,setDraft]=React.useState("");
   const [view,setView]=React.useState("lanes");
@@ -651,6 +731,7 @@ const getLane=e=>{if(overrides[e.id])return overrides[e.id];const fl=lanes.find(
     const cutoff={
       today:startOfDay(now),
       yesterday:startOfDay(new Date(now-86400000)),
+      "2days":startOfDay(new Date(now-2*86400000)),
       "3days":startOfDay(new Date(now-3*86400000)),
       "4days":startOfDay(new Date(now-4*86400000)),
       "5days":startOfDay(new Date(now-5*86400000)),
@@ -723,7 +804,7 @@ const getLane=e=>{if(overrides[e.id])return overrides[e.id];const fl=lanes.find(
       const lane=getLane(sel);const le=(laneMap[lane]||[]).filter(e=>e.id!==emailId);
       const idx=(laneMap[lane]||[]).findIndex(e=>e.id===emailId);
       const next=le[Math.min(idx,le.length-1)];
-      if(next){openEmail(next);}else{setSel(null);setEmailBody(null);}
+      if(next){openEmail(next);}else{setSel(null);setEmailBody(null);setEmailAttachments([]);}
     }
   };
 
@@ -761,7 +842,7 @@ const getLane=e=>{if(overrides[e.id])return overrides[e.id];const fl=lanes.find(
   };
 
   const openEmail=async(email)=>{
-    setSel(email);setEmailBody(null);setShowDraft(false);setDraft("");setPriority(null);setCompose(null);
+    setSel(email);setEmailBody(null);setEmailAttachments([]);setShowDraft(false);setDraft("");setPriority(null);setCompose(null);
     if(prefs.markReadOnOpen){
       setReadIds(prev=>{const s=new Set(prev);s.add(email.id);return s;});
       if(email&&email.folderId)markReadInZoho(email,true);
@@ -771,13 +852,201 @@ const getLane=e=>{if(overrides[e.id])return overrides[e.id];const fl=lanes.find(
       const r=await fetch(BASE+"/message/"+email.folderId+"/"+email.id);
       if(r.ok){
         const d=await r.json();
+        console.log("[ATTACHMENT DEBUG]",{hasAttachments:d.hasAttachments,attachments:d.attachments,attCount:(d.attachments||[]).length,_debug:d._debug});
         setEmailBody(d.html||d.text||strip(email.summary));
+        if(d.attachments&&d.attachments.length>0)setEmailAttachments(d.attachments);
       }else{
         console.error("Message fetch error:",r.status);
         setEmailBody(strip(email.summary));
       }
     }catch(e){console.error("Message fetch:",e);setEmailBody(strip(email.summary));}
     setLoadBody(false);
+  };
+
+  const fmtSize=(bytes)=>{
+    if(!bytes)return"";
+    if(bytes<1024)return bytes+" B";
+    if(bytes<1048576)return(bytes/1024).toFixed(1)+" KB";
+    return(bytes/1048576).toFixed(1)+" MB";
+  };
+  const attIcon=(mime)=>{
+    if(!mime)return"\u{1F4CE}";
+    if(mime.startsWith("image/"))return"\u{1F5BC}";
+    if(mime.includes("pdf"))return"\u{1F4C4}";
+    if(mime.includes("zip")||mime.includes("rar")||mime.includes("tar"))return"\u{1F4E6}";
+    if(mime.includes("spreadsheet")||mime.includes("excel")||mime.includes("csv"))return"\u{1F4CA}";
+    if(mime.includes("word")||mime.includes("document"))return"\u{1F4DD}";
+    if(mime.includes("presentation")||mime.includes("powerpoint"))return"\u{1F4CA}";
+    return"\u{1F4CE}";
+  };
+  const attachmentUrl=(att,opts)=>{
+    if(!sel)return"";
+    const fname=encodeURIComponent(att.attachmentName||"file");
+    const base=BASE+"/attachment/"+sel.folderId+"/"+sel.id+"/"+att.attachmentId+"/"+fname;
+    const params=[];
+    if(AUTH_DATA)params.push("auth="+encodeURIComponent(AUTH_DATA));
+    if(opts&&opts.inline)params.push("inline=1");
+    return params.length?base+"?"+params.join("&"):base;
+  };
+  const downloadAttachment=(att)=>{
+    if(!sel)return;
+    const a=document.createElement("a");
+    a.href=attachmentUrl(att);a.download=att.attachmentName||"attachment";a.target="_blank";
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+  };
+  const isImageAtt=(att)=>{
+    const n=(att.attachmentName||"").toLowerCase();
+    const m=(att.mimeType||"").toLowerCase();
+    return m.startsWith("image/")||/\.(png|jpe?g|gif|webp|svg|bmp)$/.test(n);
+  };
+  const isPdfAtt=(att)=>{
+    const n=(att.attachmentName||"").toLowerCase();
+    const m=(att.mimeType||"").toLowerCase();
+    return m.includes("pdf")||n.endsWith(".pdf");
+  };
+  const previewAttachment=(att)=>{
+    if(isImageAtt(att)||isPdfAtt(att)){setPreviewAtt(att);return;}
+    downloadAttachment(att);
+  };
+  const canPreview=(att)=>isImageAtt(att)||isPdfAtt(att);
+  const AttachmentBar=({attachments,compact})=>{
+    if(!attachments||attachments.length===0)return null;
+    return React.createElement("div",{style:{padding:compact?"6px 8px":"10px 14px",borderTop:"1px solid rgba(128,128,128,.15)",background:dark?"rgba(255,255,255,.03)":"rgba(0,0,0,.02)"}},
+      React.createElement("div",{style:{fontSize:11,fontWeight:600,marginBottom:6,opacity:.7}},"\u{1F4CE} "+attachments.length+" Attachment"+(attachments.length>1?"s":"")),
+      React.createElement("div",{style:{display:"flex",flexWrap:"wrap",gap:6}},
+        attachments.map((att,i)=>React.createElement("div",{key:i,
+          style:{display:"flex",alignItems:"center",gap:0,borderRadius:6,
+            border:"1px solid rgba(128,128,128,.25)",background:dark?"rgba(255,255,255,.06)":"white",
+            fontSize:compact?11:12,overflow:"hidden"}},
+          React.createElement("button",{onClick:()=>canPreview(att)?previewAttachment(att):downloadAttachment(att),
+            title:isImageAtt(att)?"Click to preview":isPdfAtt(att)?"Open in new tab":"Click to download",
+            style:{display:"flex",alignItems:"center",gap:6,padding:compact?"5px 10px":"7px 12px",
+              border:"none",background:"transparent",cursor:"pointer",fontSize:"inherit",color:"inherit",maxWidth:240}},
+            React.createElement("span",{style:{flexShrink:0,fontSize:compact?14:16}},attIcon(att.mimeType||att.attachmentName)),
+            React.createElement("span",{style:{overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",fontWeight:500}},att.attachmentName||"file"),
+            att.attachmentSize?React.createElement("span",{style:{opacity:.5,fontSize:compact?10:11,flexShrink:0}},fmtSize(att.attachmentSize)):null
+          ),
+          React.createElement("button",{onClick:()=>downloadAttachment(att),title:"Download",
+            style:{padding:compact?"5px 9px":"7px 11px",border:"none",borderLeft:"1px solid rgba(128,128,128,.2)",
+              background:"transparent",cursor:"pointer",fontSize:compact?11:13,color:"inherit",opacity:.7}},"\u{2B07}")
+        ))
+      )
+    );
+  };
+  const PreviewModal=()=>{
+    if(!previewAtt||!sel)return null;
+    const inlineUrl=attachmentUrl(previewAtt,{inline:true});
+    const name=previewAtt.attachmentName||"file";
+    const mime=(previewAtt.mimeType||"").toLowerCase();
+    const isImage=isImageAtt(previewAtt);
+    const isPdf=isPdfAtt(previewAtt);
+    return React.createElement("div",{
+      onClick:()=>setPreviewAtt(null),
+      style:{position:"fixed",inset:0,background:"rgba(0,0,0,.85)",zIndex:100000,
+        display:"flex",flexDirection:"column",padding:20}},
+      React.createElement("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",color:"white",marginBottom:10,gap:10}},
+        React.createElement("div",{style:{fontSize:14,fontWeight:500,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",flex:1}},attIcon(mime||name)+" "+name),
+        React.createElement("div",{style:{display:"flex",gap:8,flexShrink:0}},
+          React.createElement("button",{onClick:e=>{e.stopPropagation();window.open(inlineUrl,"_blank");},
+            style:{padding:"6px 14px",borderRadius:6,border:"1px solid rgba(255,255,255,.3)",background:"rgba(255,255,255,.1)",color:"white",cursor:"pointer",fontSize:12,fontWeight:500}},"\u2197 Open in tab"),
+          React.createElement("button",{onClick:e=>{e.stopPropagation();downloadAttachment(previewAtt);},
+            style:{padding:"6px 14px",borderRadius:6,border:"1px solid rgba(255,255,255,.3)",background:"rgba(255,255,255,.1)",color:"white",cursor:"pointer",fontSize:12,fontWeight:500}},"\u2B07 Download"),
+          React.createElement("button",{onClick:e=>{e.stopPropagation();setPreviewAtt(null);},
+            style:{padding:"6px 14px",borderRadius:6,border:"1px solid rgba(255,255,255,.3)",background:"transparent",color:"white",cursor:"pointer",fontSize:12}},"\u2715 Close")
+        )
+      ),
+      React.createElement("div",{onClick:e=>e.stopPropagation(),style:{flex:1,background:"white",borderRadius:8,overflow:"hidden",display:"flex"}},
+        isImage
+          ?React.createElement("div",{style:{flex:1,display:"flex",alignItems:"center",justifyContent:"center",overflow:"auto"}},
+              React.createElement("img",{src:inlineUrl,alt:name,style:{maxWidth:"100%",maxHeight:"100%",objectFit:"contain"}}))
+          :isPdf
+            ?React.createElement("object",{data:inlineUrl,type:"application/pdf",style:{flex:1,width:"100%",height:"100%"}},
+                React.createElement("div",{style:{padding:40,textAlign:"center"}},
+                  React.createElement("p",null,"Your browser can't display this PDF inline."),
+                  React.createElement("a",{href:inlineUrl,target:"_blank",style:{color:"#1a73e8",fontWeight:500}},"Open in new tab \u2197")
+                )
+              )
+            :React.createElement("iframe",{src:inlineUrl,title:name,style:{flex:1,width:"100%",height:"100%",border:"none"}})
+      )
+    );
+  };
+
+  const RecipientInput=({value,onChange,placeholder})=>{
+    const [text,setText]=React.useState(value||"");
+    const [open,setOpen]=React.useState(false);
+    const [hi,setHi]=React.useState(0);
+    const inputRef=React.useRef(null);
+    const lastExternal=React.useRef(value);
+    // Sync external value changes (e.g. when Reply pre-fills the field)
+    React.useEffect(()=>{
+      if(value!==lastExternal.current&&value!==text){
+        setText(value||"");
+        lastExternal.current=value;
+      }
+    },[value]);
+    const lastSegment=()=>{
+      const parts=text.split(",");
+      return(parts[parts.length-1]||"").trim().toLowerCase();
+    };
+    const query=lastSegment();
+    const matches=React.useMemo(()=>{
+      if(!query||query.length<1)return[];
+      const seen=new Set(text.toLowerCase().split(",").map(s=>{
+        const m=s.match(/<([^>]+)>/);return(m?m[1]:s).trim();
+      }));
+      return contacts.filter(c=>{
+        const e=(c.email||"").toLowerCase();
+        const n=(c.name||"").toLowerCase();
+        return!seen.has(e)&&(e.includes(query)||n.includes(query));
+      }).slice(0,8);
+    },[query,contacts,text]);
+    const commit=(v)=>{lastExternal.current=v;onChange(v);};
+    const pick=(c)=>{
+      const parts=text.split(",");
+      parts[parts.length-1]=c.name?` ${c.name} <${c.email}>`:` ${c.email}`;
+      const newText=parts.join(",").replace(/^\s+/,"")+", ";
+      setText(newText);commit(newText);
+      setOpen(false);setHi(0);
+      setTimeout(()=>inputRef.current&&inputRef.current.focus(),0);
+    };
+    return React.createElement("div",{style:{flex:1,position:"relative"}},
+      React.createElement("input",{
+        ref:inputRef,
+        value:text,
+        onChange:e=>{setText(e.target.value);setOpen(true);setHi(0);},
+        onFocus:()=>{if(contacts.length===0)fetchContacts();setOpen(true);},
+        onBlur:()=>{setTimeout(()=>setOpen(false),150);if(text!==value)commit(text);},
+        onKeyDown:e=>{
+          if(!open||matches.length===0)return;
+          if(e.key==="ArrowDown"){e.preventDefault();setHi(h=>(h+1)%matches.length);}
+          else if(e.key==="ArrowUp"){e.preventDefault();setHi(h=>(h-1+matches.length)%matches.length);}
+          else if(e.key==="Enter"||e.key==="Tab"){e.preventDefault();pick(matches[hi]);}
+          else if(e.key==="Escape"){setOpen(false);}
+        },
+        style:{width:"100%",border:"none",fontSize:13,background:"transparent",padding:"2px 0",outline:"none",color:"inherit"},
+        placeholder:placeholder
+      }),
+      open&&matches.length>0&&React.createElement("div",{
+        style:{position:"absolute",top:"100%",left:0,right:0,background:dark?"#2a2a2a":"white",
+          border:"1px solid rgba(128,128,128,.25)",borderRadius:8,boxShadow:"0 4px 16px rgba(0,0,0,.15)",
+          zIndex:10000,marginTop:2,maxHeight:280,overflowY:"auto"}
+      },matches.map((c,i)=>React.createElement("div",{
+        key:c.email,
+        onMouseDown:e=>{e.preventDefault();pick(c);},
+        onMouseEnter:()=>setHi(i),
+        style:{padding:"8px 12px",cursor:"pointer",display:"flex",alignItems:"center",gap:10,
+          background:i===hi?(dark?"rgba(26,115,232,.2)":"#e8f0fe"):"transparent",
+          borderBottom:i<matches.length-1?"1px solid rgba(128,128,128,.08)":"none"}
+      },
+        c.photo
+          ?React.createElement("img",{src:c.photo,style:{width:28,height:28,borderRadius:"50%",objectFit:"cover",flexShrink:0}})
+          :React.createElement("div",{style:{width:28,height:28,borderRadius:"50%",background:"#1a73e8",color:"white",display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:600,flexShrink:0}},(c.name||c.email||"?")[0].toUpperCase()),
+        React.createElement("div",{style:{flex:1,minWidth:0}},
+          React.createElement("div",{style:{fontSize:12,fontWeight:500,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},c.name||c.email),
+          React.createElement("div",{style:{fontSize:11,opacity:.6,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}},c.email+(c.company?" · "+c.company:""))
+        )
+      )))
+    );
   };
 
   const toggleRead=(id,email)=>{
@@ -876,8 +1145,8 @@ const getLane=e=>{if(overrides[e.id])return overrides[e.id];const fl=lanes.find(
         const idx=(laneMap[lane]||[]).findIndex(e=>e.id===sel.id);
         const next=le[Math.min(idx,le.length-1)];
         setDeleted(new Set([...deleted,sel.id]));
-        if(next){openEmail(next);}else{setSel(null);setEmailBody(null);}
-      }else{setDeleted(new Set([...deleted,sel.id]));setSel(null);setEmailBody(null);}
+        if(next){openEmail(next);}else{setSel(null);setEmailBody(null);setEmailAttachments([]);}
+      }else{setDeleted(new Set([...deleted,sel.id]));setSel(null);setEmailBody(null);setEmailAttachments([]);}
       toast_("🗑 Deleted");
     }catch{toast_("Failed to delete","error");}
   };
@@ -901,6 +1170,33 @@ const getLane=e=>{if(overrides[e.id])return overrides[e.id];const fl=lanes.find(
       toast_("🗑 Deleted "+toDelete.length+" email(s)");
     }});
   };
+  const moveCheckedTo=async(laneId)=>{
+    if(!checkedIds.size||!laneId)return;
+    const ids=[...checkedIds];
+    const targetLane=lanes.find(l=>l.id===laneId);
+    setOverrides(p=>{const o={...p};ids.forEach(id=>{o[id]=laneId;});return o;});
+    if(targetLane&&targetLane.folderId){
+      await Promise.all(ids.map(id=>{
+        const em=emails.find(e=>e.id===id);
+        if(!em||!em.folderId||em.folderId===targetLane.folderId)return null;
+        return fetch(BASE+"/message/"+em.folderId+"/"+id+"/move",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({destinationFolderId:targetLane.folderId})}).catch(()=>{});
+      }));
+    }
+    setCheckedIds(new Set());
+    toast_("→ Moved "+ids.length+" to "+(targetLane?targetLane.label:laneId));
+  };
+  const markCheckedRead=async(asRead=true)=>{
+    if(!checkedIds.size)return;
+    const ids=[...checkedIds];
+    setReadIds(prev=>{const s=new Set(prev);ids.forEach(id=>{asRead?s.add(id):s.delete(id);});return s;});
+    await Promise.all(ids.map(id=>{
+      const em=emails.find(e=>e.id===id);
+      if(!em)return null;
+      return markReadInZoho(em,asRead);
+    }));
+    setCheckedIds(new Set());
+    toast_((asRead?"✓ Marked ":"○ Marked ")+ids.length+(asRead?" read":" unread"));
+  };
   const spamEmail=async()=>{
     if(!sel)return;
     const spamLane=lanes.find(l=>l.id==="spam");
@@ -914,8 +1210,8 @@ const getLane=e=>{if(overrides[e.id])return overrides[e.id];const fl=lanes.find(
           const lane=getLane(sel);const le=(laneMap[lane]||[]).filter(e=>e.id!==sel.id);
           const idx=(laneMap[lane]||[]).findIndex(e=>e.id===sel.id);
           const next=le[Math.min(idx,le.length-1)];
-          if(next){openEmail(next);}else{setSel(null);setEmailBody(null);}
-        }else{setSel(null);setEmailBody(null);}
+          if(next){openEmail(next);}else{setSel(null);setEmailBody(null);setEmailAttachments([]);}
+        }else{setSel(null);setEmailBody(null);setEmailAttachments([]);}
         toast_("🚫 Moved to Spam");
       }catch{toast_("Failed to mark as spam","error");}
     }});
@@ -942,8 +1238,11 @@ const getLane=e=>{if(overrides[e.id])return overrides[e.id];const fl=lanes.find(
   catch(e){toast_("Failed to load drafts","error");}
   setLoadDrafts(false);
 };
+const agentInputRef=React.useRef(null);
 const sendAgent=async()=>{
-  const msg=agentInput.trim();if(!msg||agentBusy)return;
+  const msg=(agentInputRef.current?agentInputRef.current.value:agentInput).trim();
+  if(!msg||agentBusy)return;
+  if(agentInputRef.current)agentInputRef.current.value="";
   setAgentInput("");setAgentBusy(true);
   setAgentMsgs(p=>[...p,{r:"u",t:msg}]);
   try{
@@ -987,8 +1286,11 @@ const sendAgent=async()=>{
   }catch(e){setAgentMsgs(p=>[...p,{r:"a",t:"Error: "+e.message}]);}
   setAgentBusy(false);
 };
+const draftChatInputRef=React.useRef(null);
 const refineDraft=async()=>{
-  const msg=draftChatInput.trim();if(!msg||draftChatBusy||!draft)return;
+  const msg=(draftChatInputRef.current?draftChatInputRef.current.value:draftChatInput).trim();
+  if(!msg||draftChatBusy||!draft)return;
+  if(draftChatInputRef.current)draftChatInputRef.current.value="";
   setDraftChatInput("");setDraftChatBusy(true);
   setDraftChat(p=>[...p,{r:"u",t:msg}]);
   try{
@@ -1089,12 +1391,12 @@ const approveDraft=async()=>{
             {!isRead&&<div style={{position:"absolute",bottom:0,right:0,width:9,height:9,borderRadius:"50%",background:"#1a73e8",border:"2px solid white"}}></div>}
           </div>
           <div style={{flex:1,minWidth:0}}>
-            <div style={{display:"flex",justifyContent:"space-between",marginBottom:2,alignItems:"center"}}>
-              <span style={{fontSize:12,fontWeight:isRead?500:700,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",maxWidth:140}}>
+            <div style={{display:"flex",justifyContent:"space-between",marginBottom:2,alignItems:"flex-start",gap:6}}>
+              <span title={email.sender||email.from} style={{fontSize:12,fontWeight:isRead?500:700,flex:1,minWidth:0,wordBreak:"break-word",lineHeight:1.25,display:"-webkit-box",WebkitLineClamp:3,WebkitBoxOrient:"vertical",overflow:"hidden"}}>
                 {email.sender||email.from.split("@")[0]}
                 {stars.has(email.id)?" ⭐":""}
               </span>
-              <span style={{fontSize:10,opacity:.5,flexShrink:0,marginLeft:4}}>{fmtTime(email.receivedTime)}</span>
+              <span title={fmtTime(email.receivedTime)} style={{fontSize:10,opacity:.5,flexShrink:0,marginLeft:4,whiteSpace:"nowrap"}}>{(()=>{const ts=parseInt(email.receivedTime||0);if(!ts)return"";const d=new Date(ts),now=new Date(),diff=now-d;if(diff<86400000)return d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",timeZone:timezone});return d.toLocaleDateString([],{month:"short",day:"numeric",timeZone:timezone});})()}</span>
             </div>
             <div style={{fontSize:cardExpanded?13:11,fontWeight:isRead?400:600,overflow:"hidden",textOverflow:cardExpanded?"clip":"ellipsis",whiteSpace:cardExpanded?"normal":"nowrap",marginBottom:2,lineHeight:1.4}}>{email.subject}</div>
             {toClean&&toClean!=="Not Provided"&&(
@@ -1145,6 +1447,7 @@ const approveDraft=async()=>{
                     sandbox="allow-same-origin allow-scripts" title="Email"/>
                 :<div style={{fontSize:12,lineHeight:1.6,whiteSpace:"pre-wrap",padding:8,maxHeight:400,overflowY:"auto",background:"white",borderRadius:6}}>{emailBody}</div>)
               :<div style={{fontSize:11,opacity:.5,padding:8}}>No content</div>}
+            {React.createElement(AttachmentBar,{attachments:emailAttachments,compact:true})}
           </div>
         )}
       </div>
@@ -1155,6 +1458,7 @@ const approveDraft=async()=>{
 
   return (
     <div style={{position:"relative"}}>
+    {React.createElement(PreviewModal)}
     {moveMenu&&<div style={{position:"fixed",inset:0,zIndex:99998}} onClick={()=>setMoveMenu(null)}/>}
     {moveMenu&&(
       <div className="move-dd" style={{position:"fixed",top:menuPos.top,left:menuPos.left,zIndex:99999}} onClick={ev=>ev.stopPropagation()}>
@@ -1180,7 +1484,7 @@ const approveDraft=async()=>{
       {sidebarOpen&&<div className="mobile-overlay" onClick={()=>setSidebarOpen(false)}/>}
 
       {/* Rename Lane Modal */}
-    {agentOpen&&<div className="compose-win" style={{position:"fixed",bottom:0,right:520,width:380,zIndex:1001,display:"flex",flexDirection:"column",borderRadius:"14px 14px 0 0"}}><div style={{padding:"12px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",borderBottom:"1px solid",cursor:"pointer"}} onClick={()=>setAgentOpen(false)}><span style={{fontWeight:700,fontSize:13}}>🤖 AI Email Agent {agentBusy&&"●"}</span><span style={{opacity:.5}}>×</span></div><div style={{flex:1,overflowY:"auto",padding:12,maxHeight:300,minHeight:150,display:"flex",flexDirection:"column",gap:8}}>{agentMsgs.map((m,i)=><div key={i} style={{display:"flex",justifyContent:m.r==="u"?"flex-end":"flex-start"}}><div style={{maxWidth:"82%",padding:"8px 12px",borderRadius:m.r==="u"?"14px 14px 4px 14px":"14px 14px 14px 4px",background:m.r==="u"?"#1a73e8":"rgba(128,128,128,.1)",color:m.r==="u"?"white":"inherit",fontSize:12,lineHeight:1.5}}>{m.t}</div></div>)}{agentBusy&&<div style={{fontSize:12,opacity:.5,padding:"4px 12px"}}>thinking...</div>}</div><div style={{padding:"8px 12px",borderTop:"1px solid",display:"flex",gap:8}}><input value={agentInput} onChange={e=>setAgentInput(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();sendAgent();}}} placeholder="Move emails, organize lanes..." className="search-bar" style={{flex:1,fontSize:12,padding:"7px 12px",borderRadius:6}}/><button className="btn blue" onClick={sendAgent} disabled={agentBusy} style={{fontSize:12,borderRadius:6,padding:"6px 14px"}}>{agentBusy?"...":"Send"}</button></div></div>}
+    {agentOpen&&<div className="compose-win" style={{position:"fixed",bottom:0,right:520,width:380,zIndex:1001,display:"flex",flexDirection:"column",borderRadius:"14px 14px 0 0"}}><div style={{padding:"12px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",borderBottom:"1px solid",cursor:"pointer"}} onClick={()=>setAgentOpen(false)}><span style={{fontWeight:700,fontSize:13}}>🤖 AI Email Agent {agentBusy&&"●"}</span><span style={{opacity:.5}}>×</span></div><div style={{flex:1,overflowY:"auto",padding:12,maxHeight:300,minHeight:150,display:"flex",flexDirection:"column",gap:8}}>{agentMsgs.map((m,i)=><div key={i} style={{display:"flex",justifyContent:m.r==="u"?"flex-end":"flex-start"}}><div style={{maxWidth:"82%",padding:"8px 12px",borderRadius:m.r==="u"?"14px 14px 4px 14px":"14px 14px 14px 4px",background:m.r==="u"?"#1a73e8":"rgba(128,128,128,.1)",color:m.r==="u"?"white":"inherit",fontSize:12,lineHeight:1.5}}>{m.t}</div></div>)}{agentBusy&&<div style={{fontSize:12,opacity:.5,padding:"4px 12px"}}>thinking...</div>}</div><div style={{padding:"8px 12px",borderTop:"1px solid",display:"flex",gap:8}}><input ref={agentInputRef} defaultValue="" onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();sendAgent();}}} placeholder="Move emails, organize lanes..." className="search-bar" style={{flex:1,fontSize:12,padding:"7px 12px",borderRadius:6}}/><button className="btn blue" onClick={sendAgent} disabled={agentBusy} style={{fontSize:12,borderRadius:6,padding:"6px 14px"}}>{agentBusy?"...":"Send"}</button></div></div>}
 {/* Lane Prompt Modal */}
       {editingLanePrompt&&(
         <div className="modal-overlay" onClick={()=>setEditingLanePrompt(null)}>
@@ -1288,10 +1592,12 @@ const approveDraft=async()=>{
           <div style={{padding:"0 16px",borderBottom:"1px solid rgba(128,128,128,.15)"}}>
             <div style={{padding:"8px 0",display:"flex",gap:8,alignItems:"center",borderBottom:"1px solid rgba(128,128,128,.1)"}}>
               <span style={{fontSize:11,opacity:.5,width:30,flexShrink:0}}>To</span>
-              <input value={composeTo} onChange={e=>setComposeTo(e.target.value)} style={{flex:1,border:"none",fontSize:13,background:"transparent",padding:"2px 0"}} placeholder="Recipients"/>
+              {React.createElement(RecipientInput,{value:composeTo,onChange:setComposeTo,placeholder:"Recipients"})}
             </div>
             <div style={{padding:"8px 0",display:"flex",gap:8,alignItems:"center"}}>
-              <span style={{fontSize:11,opacity:.5,width:30,flexShrink:0}}>CC</span><input value={composeCC} onChange={e=>setComposeCC(e.target.value)} style={{flex:1,border:"none",fontSize:13,background:"transparent",padding:"2px 0"}} placeholder="CC"/></div><div style={{padding:"8px 0",display:"flex",gap:8,alignItems:"center"}}><span style={{fontSize:11,opacity:.5,width:30,flexShrink:0}}>Sub</span>
+              <span style={{fontSize:11,opacity:.5,width:30,flexShrink:0}}>CC</span>
+              {React.createElement(RecipientInput,{value:composeCC,onChange:setComposeCC,placeholder:"CC"})}
+            </div><div style={{padding:"8px 0",display:"flex",gap:8,alignItems:"center"}}><span style={{fontSize:11,opacity:.5,width:30,flexShrink:0}}>Sub</span>
               <input value={composeSubj} onChange={e=>setComposeSubj(e.target.value)} style={{flex:1,border:"none",fontSize:13,background:"transparent",padding:"2px 0"}}/>
             </div>
           </div>
@@ -1381,7 +1687,18 @@ const approveDraft=async()=>{
             const uc=unreadCount(l.id);
             const isHidden=hiddenLanes.has(l.id);
             return(
-              <div key={l.id} style={{padding:"4px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",fontSize:11,opacity:isHidden?0.4:0.7,cursor:"pointer"}} onClick={()=>{setView("lanes");setSel(null);setSidebarOpen(false);setTimeout(()=>{const el=document.querySelector('.lane-wrap [data-lane="'+l.id+'"]');if(el)el.closest(".lane-wrap").scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});},100);}}>
+              <div key={l.id}
+                onDragOver={e=>{if(dragId){e.preventDefault();e.dataTransfer.dropEffect="move";e.currentTarget.style.background="rgba(26,115,232,.25)";e.currentTarget.style.outline="2px solid #1a73e8";}}}
+                onDragLeave={e=>{e.currentTarget.style.background="";e.currentTarget.style.outline="";}}
+                onDrop={e=>{
+                  e.preventDefault();
+                  e.currentTarget.style.background="";e.currentTarget.style.outline="";
+                  if(!dragId)return;
+                  if(checkedIds.size>0&&checkedIds.has(dragId)){moveCheckedTo(l.id);}
+                  else{const em=emails.find(em=>em.id===dragId);if(em)moveTo(dragId,l.id,em);}
+                  setDragId(null);
+                }}
+                style={{padding:"4px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",fontSize:11,opacity:isHidden?0.4:0.7,cursor:"pointer",borderRadius:4,transition:"background .15s"}} onClick={()=>{setView("lanes");setSel(null);setSidebarOpen(false);setTimeout(()=>{const el=document.querySelector('.lane-wrap [data-lane="'+l.id+'"]');if(el)el.closest(".lane-wrap").scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});},100);}}>
                 <span>{l.icon} {l.label.split(" ")[0]}</span>
                 <div style={{display:"flex",gap:3,alignItems:"center"}}>
                   {isHidden
@@ -1436,8 +1753,8 @@ const approveDraft=async()=>{
               <button key={val} onClick={()=>setUnreadFilter(val)}
                 style={{fontSize:11,fontWeight:600,padding:"5px 12px",borderRadius:6,border:"1.5px solid",cursor:"pointer",
                   background:unreadFilter===val?"#286efa":"transparent",
-                  color:unreadFilter===val?"white":"inherit",
-                  borderColor:unreadFilter===val?"#286efa":"rgba(180,180,180,.5)",
+                  color:unreadFilter===val?"white":dark?"#ccc":"#555",
+                  borderColor:unreadFilter===val?"#286efa":dark?"#555":"rgba(180,180,180,.5)",
                   opacity:1,transition:"all .15s"}}>
                 {label}
               </button>
@@ -1445,12 +1762,12 @@ const approveDraft=async()=>{
           </div>
           {/* Date filter pills */}
           <div style={{display:"flex",gap:4,alignItems:"center",flexShrink:0}}>
-            {[["today","Today"],["yesterday","Yesterday"],["3days","3 Days"],["4days","4 Days"],["5days","5 Days"],["week","Week"],["month","Month"]].map(([val,label])=>(
+            {[["today","Today"],["yesterday","Yesterday"],["2days","2 Days"],["3days","3 Days"],["4days","4 Days"],["5days","5 Days"],["week","Week"],["month","Month"]].map(([val,label])=>(
               <button key={val} onClick={()=>setDateFilter(val)}
                 style={{fontSize:11,fontWeight:600,padding:"5px 12px",borderRadius:6,border:"1.5px solid",cursor:"pointer",
                   background:dateFilter===val?"#1a73e8":"transparent",
-                  color:dateFilter===val?"white":undefined,
-                  borderColor:dateFilter===val?"#286efa":"rgba(180,180,180,.5)",
+                  color:dateFilter===val?"white":dark?"#ccc":"#555",
+                  borderColor:dateFilter===val?"#286efa":dark?"#555":"rgba(180,180,180,.5)",
                   opacity:dateFilter===val?1:1,transition:"all .15s"}}>
                 {label}
               </button>
@@ -1460,7 +1777,7 @@ const approveDraft=async()=>{
             {search&&<span style={{fontSize:11,opacity:.5}}>{filteredEmails.length} results</span>}
             {sel&&<button className="btn ghost" style={{fontSize:11,borderRadius:6}} onClick={()=>{setSel(null);setShowDraft(false);setCompose(null);}}>← Lanes</button>}
             <button className="btn ghost" style={{fontSize:11,borderRadius:6,padding:"4px 10px"}} onClick={()=>setCardExpanded(p=>!p)} title="Toggle card size">{cardExpanded?"⊟ Compact":"⊞ Expand"}</button>
-            <select value={prefs.emailViewMode} onChange={e=>updPref("emailViewMode",e.target.value)} style={{fontSize:11,padding:"4px 8px",borderRadius:6,border:"1.5px solid rgba(180,180,180,.5)",background:"transparent",cursor:"pointer"}} title="Email view mode">
+            <select value={prefs.emailViewMode} onChange={e=>updPref("emailViewMode",e.target.value)} style={{fontSize:11,padding:"4px 8px",borderRadius:6,border:dark?"1.5px solid #555":"1.5px solid rgba(180,180,180,.5)",background:dark?"#252525":"transparent",color:dark?"#ccc":"inherit",cursor:"pointer"}} title="Email view mode">
               <option value="full">⬜ Full</option>
               <option value="bottom">⬓ Bottom</option>
               <option value="side">⬒ Side</option>
@@ -1472,8 +1789,15 @@ const approveDraft=async()=>{
 
         <div style={{flex:1,overflow:"hidden",display:"flex",flexDirection:prefs.emailViewMode==="side"&&sel?"row":"column",position:"relative"}}>
           {checkedIds.size>0&&(
-            <div style={{display:"flex",alignItems:"center",gap:10,padding:"6px 16px",background:"#e8f0fe",borderBottom:"1px solid #c5d8fc",flexShrink:0}}>
+            <div style={{display:"flex",alignItems:"center",gap:8,padding:"6px 16px",background:"#e8f0fe",borderBottom:"1px solid #c5d8fc",flexShrink:0,flexWrap:"wrap"}}>
               <span style={{fontSize:12,fontWeight:600,color:"#1a73e8"}}>{checkedIds.size} selected</span>
+              <select value="" onChange={e=>{if(e.target.value){moveCheckedTo(e.target.value);e.target.value="";}}}
+                style={{fontSize:11,borderRadius:6,padding:"4px 8px",border:"1px solid #c5d8fc",background:"white",color:"#1a73e8",cursor:"pointer",fontWeight:500}}>
+                <option value="">📁 Move to lane…</option>
+                {lanes.map(l=><option key={l.id} value={l.id}>{l.icon} {l.label}</option>)}
+              </select>
+              <button className="btn ghost" style={{fontSize:11,borderRadius:6,padding:"4px 12px"}} onClick={()=>markCheckedRead(true)}>✓ Mark Read</button>
+              <button className="btn ghost" style={{fontSize:11,borderRadius:6,padding:"4px 12px"}} onClick={()=>markCheckedRead(false)}>○ Mark Unread</button>
               <button className="btn red" style={{fontSize:11,borderRadius:6,padding:"4px 14px"}} onClick={deleteChecked}>🗑 Delete Selected</button>
               <button className="btn ghost" style={{fontSize:11,borderRadius:6,padding:"4px 14px"}} onClick={()=>setCheckedIds(new Set())}>✕ Clear</button>
             </div>
@@ -1522,7 +1846,10 @@ const approveDraft=async()=>{
                         style={{background:lane.bg+"18"}}
                         onDragOver={e=>{e.preventDefault();e.dataTransfer.dropEffect="move";setDragOver(lane.id);}}
                         onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget))setDragOver(null);}}
-                        onDrop={e=>{e.preventDefault();const em=emails.find(em=>em.id===dragId);if(em&&dragId)moveTo(dragId,lane.id,em);setDragOver(null);setDragId(null);}}>
+                        onDrop={e=>{e.preventDefault();
+                          if(dragId&&checkedIds.size>0&&checkedIds.has(dragId)){moveCheckedTo(lane.id);}
+                          else{const em=emails.find(em=>em.id===dragId);if(em&&dragId)moveTo(dragId,lane.id,em);}
+                          setDragOver(null);setDragId(null);}}>
                         {lEmails.length===0
                           ?<div style={{padding:"20px 10px",textAlign:"center",fontSize:12,border:"2px dashed rgba(128,128,128,.2)",borderRadius:8,margin:4,opacity:.5}}>Drop emails here</div>
                           :lEmails.map(email=><Card key={email.id} email={email}/>)}
@@ -1558,8 +1885,8 @@ const approveDraft=async()=>{
                     <button className="btn blue" style={{fontSize:11,padding:"5px 10px",borderRadius:6}} onClick={genDraft}>🤖 AI</button>
                     {(()=>{const lane=getLane(sel);const le=laneMap[lane]||[];const idx=le.findIndex(e=>e.id===sel.id);const hasPrev=idx>0;const hasNext=idx<le.length-1;return(le.length>1&&<React.Fragment>
                       <span style={{fontSize:10,opacity:.4}}>{idx+1}/{le.length}</span>
-                      <button className="btn ghost" style={{fontSize:11,padding:"5px 10px",borderRadius:6,opacity:hasPrev?1:.3,pointerEvents:hasPrev?"auto":"none"}} onClick={()=>{if(hasPrev)openEmail(le[idx-1]);}}>↑ Prev</button>
-                      <button className="btn ghost" style={{fontSize:11,padding:"5px 10px",borderRadius:6,opacity:hasNext?1:.3,pointerEvents:hasNext?"auto":"none"}} onClick={()=>{if(hasNext)openEmail(le[idx+1]);}}>↓ Next</button>
+                      <button className="btn ghost" style={{fontSize:11,padding:"5px 10px",borderRadius:6,opacity:hasPrev?1:.3,pointerEvents:hasPrev?"auto":"none"}} onClick={()=>{if(hasPrev)openEmail(le[idx-1]);}}>↑</button>
+                      <button className="btn ghost" style={{fontSize:11,padding:"5px 10px",borderRadius:6,opacity:hasNext?1:.3,pointerEvents:hasNext?"auto":"none"}} onClick={()=>{if(hasNext)openEmail(le[idx+1]);}}>↓</button>
                     </React.Fragment>);})()}
                   </div>
                 </div>
@@ -1640,6 +1967,7 @@ const approveDraft=async()=>{
                               title="Email"/>
                           :<div style={{fontSize:13,lineHeight:1.8,whiteSpace:"pre-wrap",padding:20}}>{emailBody}</div>)
                         :<div style={{padding:20,opacity:.5,fontSize:13}}>No content available</div>}
+                  {React.createElement(AttachmentBar,{attachments:emailAttachments,compact:false})}
                   </div>
 
                   <div className="section-card" style={{borderRadius:10,padding:14}}>
@@ -1683,7 +2011,7 @@ const approveDraft=async()=>{
                               {draftChatBusy&&<div style={{fontSize:11,opacity:.5,padding:"2px 4px"}}>thinking...</div>}
                             </div>}
                             <div style={{display:"flex",gap:6}}>
-                              <input value={draftChatInput} onChange={e=>setDraftChatInput(e.target.value)}
+                              <input ref={draftChatInputRef} defaultValue=""
                                 onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();refineDraft();}}}
                                 placeholder="Make it shorter, add urgency..."
                                 style={{flex:1,fontSize:11,padding:"6px 10px",borderRadius:16,border:"1px solid rgba(128,128,128,.25)",background:"transparent",outline:"none"}}/>
@@ -1702,22 +2030,22 @@ const approveDraft=async()=>{
 
           {/* Floating email detail */}
           {view==="lanes"&&sel&&prefs.emailViewMode==="float"&&(
-            <div style={{position:"fixed",left:floatPos.x,top:floatPos.y,width:520,maxHeight:"70vh",display:"flex",flexDirection:"column",background:"white",borderRadius:12,boxShadow:"0 12px 48px rgba(0,0,0,.25)",border:"1px solid rgba(128,128,128,.2)",zIndex:9999,overflow:"hidden",resize:"both"}}
+            <div className="float-win" style={{position:"fixed",left:floatPos.x,top:floatPos.y,width:520,maxHeight:"70vh",display:"flex",flexDirection:"column",background:dark?"#1e1e1e":"white",color:dark?"#e8e3d9":"inherit",borderRadius:12,boxShadow:dark?"0 12px 48px rgba(0,0,0,.5)":"0 12px 48px rgba(0,0,0,.25)",border:dark?"1px solid #333":"1px solid rgba(128,128,128,.2)",zIndex:9999,overflow:"hidden",resize:"both"}}
               >
-              <div style={{padding:"8px 14px",background:"#404040",borderRadius:"12px 12px 0 0",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"grab",userSelect:"none",flexShrink:0}}
+              <div className="float-header" style={{padding:"8px 14px",background:dark?"#111":"#404040",borderRadius:"12px 12px 0 0",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"grab",userSelect:"none",flexShrink:0}}
                 onMouseDown={e=>{floatDrag.current={startX:e.clientX-floatPos.x,startY:e.clientY-floatPos.y};const onMove=ev=>setFloatPos({x:ev.clientX-floatDrag.current.startX,y:ev.clientY-floatDrag.current.startY});const onUp=()=>{document.removeEventListener("mousemove",onMove);document.removeEventListener("mouseup",onUp);};document.addEventListener("mousemove",onMove);document.addEventListener("mouseup",onUp);}}>
                 <span style={{color:"white",fontSize:12,fontWeight:600,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",flex:1,marginRight:8}}>{sel.subject}</span>
                 <div style={{display:"flex",gap:4,flexShrink:0}}>
                   <button onClick={()=>{setSel(null);setShowDraft(false);setCompose(null);}} style={{background:"none",border:"none",color:"#ccc",cursor:"pointer",fontSize:16,padding:"0 4px"}}>×</button>
                 </div>
               </div>
-              <div style={{padding:"8px 14px",borderBottom:"1px solid rgba(128,128,128,.15)",flexShrink:0}}>
+              <div className="float-meta" style={{padding:"8px 14px",borderBottom:dark?"1px solid #333":"1px solid rgba(128,128,128,.15)",flexShrink:0}}>
                 <div style={{fontSize:12,fontWeight:600}}>{sel.sender||sel.from}</div>
                 <div style={{fontSize:11,opacity:.5}}>{fmtTime(sel.receivedTime)}</div>
               </div>
-              <div style={{display:"flex",gap:4,padding:"6px 14px",borderBottom:"1px solid rgba(128,128,128,.1)",flexWrap:"wrap",flexShrink:0}}>
-                <button className="btn blue" style={{fontSize:10,borderRadius:5,padding:"3px 10px"}} onClick={()=>{openCompose("reply");setSel(null);setEmailBody(null);}}>↩ Reply</button>
-                <button className="btn ghost" style={{fontSize:10,borderRadius:5,padding:"3px 10px"}} onClick={()=>{openCompose("forward");setSel(null);setEmailBody(null);}}>↪ Fwd</button>
+              <div className="float-actions" style={{display:"flex",gap:4,padding:"6px 14px",borderBottom:dark?"1px solid #333":"1px solid rgba(128,128,128,.1)",flexWrap:"wrap",flexShrink:0}}>
+                <button className="btn blue" style={{fontSize:10,borderRadius:5,padding:"3px 10px"}} onClick={()=>{openCompose("reply");setSel(null);setEmailBody(null);setEmailAttachments([]);}}>↩ Reply</button>
+                <button className="btn ghost" style={{fontSize:10,borderRadius:5,padding:"3px 10px"}} onClick={()=>{openCompose("forward");setSel(null);setEmailBody(null);setEmailAttachments([]);}}>↪ Fwd</button>
                 <button className="btn ghost" style={{fontSize:10,borderRadius:5,padding:"3px 10px"}} onClick={genDraft}>🤖 AI</button>
                 <button className="btn red" style={{fontSize:10,borderRadius:5,padding:"3px 10px"}} onClick={deleteEmail}>🗑</button>
                 <button className="btn ghost" style={{fontSize:10,borderRadius:5,padding:"3px 10px",color:"#e65100",borderColor:"#e65100"}} onClick={spamEmail}>🚫</button>
@@ -1735,6 +2063,7 @@ const approveDraft=async()=>{
                         sandbox="allow-same-origin allow-scripts" title="Email"/>
                     :<div style={{fontSize:13,lineHeight:1.7,whiteSpace:"pre-wrap",padding:16}}>{emailBody}</div>)
                   :<div style={{padding:20,opacity:.5,fontSize:12}}>No content</div>}
+                {React.createElement(AttachmentBar,{attachments:emailAttachments,compact:false})}
               </div>
             </div>
           )}
@@ -2303,7 +2632,10 @@ const approveDraft=async()=>{
                     <select value={prefs.defaultDateFilter} onChange={e=>updPref("defaultDateFilter",e.target.value)} style={{padding:"4px 8px",borderRadius:6,border:"1px solid rgba(128,128,128,.25)",fontSize:12,background:"transparent",cursor:"pointer"}}>
                       <option value="today">Today</option>
                       <option value="yesterday">Yesterday</option>
+                      <option value="2days">2 Days</option>
                       <option value="3days">3 Days</option>
+                      <option value="4days">4 Days</option>
+                      <option value="5days">5 Days</option>
                       <option value="week">Week</option>
                       <option value="month">Month</option>
                     </select>
