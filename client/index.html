@@ -728,20 +728,19 @@ const getLane=e=>{if(overrides[e.id])return overrides[e.id];const fl=lanes.find(
   const filteredEmails=React.useMemo(()=>{
     const now=new Date();
     const startOfDay=(d)=>{const x=new Date(d);x.setHours(0,0,0,0);return x;};
-    const cutoff={
-      today:startOfDay(now),
-      yesterday:startOfDay(new Date(now-86400000)),
-      "2days":startOfDay(new Date(now-2*86400000)),
-      "3days":startOfDay(new Date(now-3*86400000)),
-      "4days":startOfDay(new Date(now-4*86400000)),
-      "5days":startOfDay(new Date(now-5*86400000)),
-      week:startOfDay(new Date(now-7*86400000)),
-      month:startOfDay(new Date(now-30*86400000)),
-    }[dateFilter]||startOfDay(now);
+    const dayOffsets={today:0,yesterday:1,"2days":2,"3days":3,"4days":4,"5days":5};
+    let start,end;
+    if(dateFilter in dayOffsets){
+      start=startOfDay(new Date(now-dayOffsets[dateFilter]*86400000));
+      end=new Date(start.getTime()+86400000);
+    }else{
+      start={week:startOfDay(new Date(now-7*86400000)),month:startOfDay(new Date(now-30*86400000))}[dateFilter]||startOfDay(now);
+      end=null;
+    }
     let base=emails.filter(e=>{
       if(deleted.has(e.id))return false;
       const t=new Date(parseInt(e.receivedTime||e.time||0));
-      return t>=cutoff;
+      return t>=start&&(end?t<end:true);
     });
     if(!search.trim()&&unreadFilter==="all")return base;
     let result=unreadFilter==="unread"?base.filter(e=>!readIds.has(e.id)):base;
