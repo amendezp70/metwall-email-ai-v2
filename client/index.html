@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-title" content="Metwall AI">
 <link rel="manifest" href="manifest.json">
 <title>Metwall AI Email</title>
-<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
-<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.27.4/babel.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -204,6 +204,20 @@ function fmtAddr(s){
   }).join(", ");
 }
 
+function dedupeRules(rules){
+  if(!Array.isArray(rules))return [];
+  // Keep only the 500 most-recent unique rules (by type+pattern). Auto-learn adds a rule per
+  // sender over time; uncapped it grows into the thousands, and classify() — run over every
+  // inbox email during auto-sort — then freezes the page.
+  const seen=new Set();const out=[];
+  for(let i=rules.length-1;i>=0&&out.length<500;i--){
+    const r=rules[i];if(!r||!r.pattern)continue;
+    const k=(r.type||'')+'|'+r.pattern;
+    if(seen.has(k))continue;seen.add(k);out.push(r);
+  }
+  return out.reverse();
+}
+
 function classify(email,customLanes,rules){
   const fr=(email.from||"").toLowerCase();
   const subj=(email.subject||"").toLowerCase();
@@ -366,7 +380,7 @@ function AppMain({userName,userEmail}){
   ];
   const [rules,setRules]=React.useState(()=>{
     const saved=_S.rules||[];
-    if(saved.length>0)return saved;
+    if(saved.length>0)return dedupeRules(saved);
     return DEFAULT_RULES;
   });
   const DEFAULT_PREFS={nextAfterDelete:true,nextAfterSpam:false,nextAfterMove:false,learnByEmail:true,autoLearn:true,dateFormat:"smart",defaultDateFilter:"today",cardSizeDefault:"compact",confirmDelete:true,markReadOnOpen:true,autoSort:true,emailViewMode:"full"};
@@ -460,6 +474,7 @@ function AppMain({userName,userEmail}){
     document.body.className=dark?"dark":"light";
   },[dark]);
 
+
   const toast_=(msg,type="success")=>{setToast({msg,type});setTimeout(()=>setToast(null),3000);};
   const fmtTime=(ts)=>{if(!ts)return"";try{const d=new Date(parseInt(ts)),now=new Date(),diff=now-d;const time=d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",timeZone:timezone});const date=d.toLocaleDateString([],{month:"short",day:"numeric",timeZone:timezone});if(prefs.dateFormat==="always")return date+" "+time;if(prefs.dateFormat==="relative"){if(diff<60000)return"Just now";if(diff<3600000)return Math.floor(diff/60000)+"m ago";if(diff<86400000)return Math.floor(diff/3600000)+"h ago";if(diff<604800000)return Math.floor(diff/86400000)+"d ago";return date;}if(diff<86400000)return time;return date+" "+time;}catch(e){return new Date(parseInt(ts)).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});}};
   const fmtDate=(ts)=>{try{return new Date(parseInt(ts)).toLocaleDateString([],{month:"short",day:"numeric",timeZone:timezone});}catch(e){return new Date(parseInt(ts)).toLocaleDateString([],{month:"short",day:"numeric"});}};
@@ -532,25 +547,30 @@ function AppMain({userName,userEmail}){
         }catch(e){console.warn("folder fetch:",e);}
       }
 
-      // Set emails
-      const vis=allEmails.filter(e=>!deleted.has(e.id));
+      // Set emails — cap to the 400 most-recent to keep the UI responsive.
+      // Holding thousands of emails in React state saturates the main thread on every redraw.
+      const vis=allEmails.filter(e=>!deleted.has(e.id))
+        .sort((a,b)=>(parseInt(b.receivedTime||b.time||0))-(parseInt(a.receivedTime||a.time||0)))
+        .slice(0,400);
       setEmails(vis);
       setReadIds(prev=>{const s=new Set(prev);vis.forEach(e=>{if(e.status===1||e.status==="1")s.add(e.id);else if(e.status===0||e.status==="0")s.delete(e.id);});return s;});
 
-      // Auto-sort — move inbox emails to correct lanes based on learned rules
-      if(prefs.autoSort)try{
+      // Auto-sort — move inbox emails to correct lanes based on learned rules.
+      // Runs as a fire-and-forget background task so it never blocks/freezes the UI.
+      if(false /* DISABLED: auto-sort is the confirmed cause of the freeze; re-enable after a proper fix */ && prefs.autoSort)(async()=>{try{
         const inboxFolderId=currentLanes.find(l=>l.id==="inbox")?.folderId||"";
         if(inboxFolderId){
+          const activeRules=dedupeRules(rules);
           const toMove=allEmails.filter(e=>{
             if(e.folderId!==inboxFolderId)return false;
-            const lane=classify(e,currentLanes,rules);
+            const lane=classify(e,currentLanes,activeRules);
             if(lane==="inbox")return false;
             const tl=currentLanes.find(l=>l.id===lane);
             return tl&&tl.folderId&&tl.folderId!==inboxFolderId;
           }).slice(0,50);
           let moved=0;
           for(const e of toMove){
-            const tl=currentLanes.find(l=>l.id===classify(e,currentLanes,rules));
+            const tl=currentLanes.find(l=>l.id===classify(e,currentLanes,activeRules));
             try{
               const r=await fetch(BASE+"/message/"+e.folderId+"/"+e.id+"/move",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({destinationFolderId:tl.folderId})});
               if(r.ok){moved++;e.folderId=tl.folderId;}else break;
@@ -558,7 +578,7 @@ function AppMain({userName,userEmail}){
           }
           if(moved>0)toast_("📬 Sorted "+moved+" email(s) into lanes");
         }
-      }catch(e){console.warn("auto-sort:",e);}
+      }catch(e){console.warn("auto-sort:",e);}})();
     }catch(err){console.error("fetchEmails error:",err);toast_("Failed to load emails","error");}
     setLoadEmails(false);
   };
@@ -577,7 +597,7 @@ function AppMain({userName,userEmail}){
               return merged;
             });
             if(server.overrides)setOverrides(server.overrides);
-            if(server.rules)setRules(server.rules);
+            if(server.rules)setRules(dedupeRules(server.rules));
             if(server.hiddenLanes)setHiddenLanes(new Set(server.hiddenLanes));
             if(server.emailFlags)setEmailFlags(server.emailFlags);
             if(server.insts)setInsts(server.insts);
@@ -781,7 +801,7 @@ const getLane=e=>{if(overrides[e.id])return overrides[e.id];const fl=lanes.find(
         setRules(p=>{
           if(p.some(r=>r.type===ruleType&&r.pattern===pattern&&r.lane===laneId))return p;
           const updated=p.filter(r=>!(r.type==="email"&&r.pattern===addr)&&!(r.type==="domain"&&r.pattern===addrDomain));
-          return[...updated,{pattern,lane:laneId,type:ruleType}];
+          return dedupeRules([...updated,{pattern,lane:laneId,type:ruleType}]);
         });
       }
     }
@@ -1130,7 +1150,7 @@ const getLane=e=>{if(overrides[e.id])return overrides[e.id];const fl=lanes.find(
       if(sel&&!isNew){payload.messageId=sel.messageId||sel.id;payload.folderId=sel.folderId;}
       const r=await fetch(BASE+endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
       const d=await r.json();
-      if(d.success||d.messageId){toast_(isNew?"✓ Email sent!":composeMode==="reply"?"✓ Reply sent!":"✓ Forwarded!");setCompose(null);}
+      if(d.success||d.messageId){const fwdMsg=composeMode==="forward"?("✓ Forwarded! ("+(d.attachmentCount||0)+" attachments)"+(d.debug?" "+JSON.stringify(d.debug).slice(0,200):"")):"✓ Forwarded!";toast_(isNew?"✓ Email sent!":composeMode==="reply"?"✓ Reply sent!":fwdMsg);setCompose(null);if(d.debug)console.log("[forward debug]",d.debug);}
       else toast_("Failed: "+(d.error||"unknown"),"error");
     }catch(e){toast_("Failed: "+e.message,"error");}
     setSending(false);
@@ -1267,7 +1287,7 @@ const sendAgent=async()=>{
                 const ruleType=prefs.learnByEmail?"email":"domain";
                 setRules(p=>{
                   const updated=p.filter(r=>!(r.type==="email"&&r.pattern===addr)&&!(r.type==="domain"&&r.pattern===addrDomain));
-                  return[...updated,{pattern,lane:a.toLane,type:ruleType}];
+                  return dedupeRules([...updated,{pattern,lane:a.toLane,type:ruleType}]);
                 });
               }
             }

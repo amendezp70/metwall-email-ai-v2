@@ -1,4 +1,4 @@
-const CACHE_NAME = 'metwall-v1';
+const CACHE_NAME = 'metwall-v17-clean';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', () => self.clients.claim());
